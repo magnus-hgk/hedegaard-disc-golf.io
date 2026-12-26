@@ -59,6 +59,11 @@
       ],
     },
     leaderboard: [], // Saved finished & DNF rounds
+    deletedRoundIds: [], // Queued cloud deletes when offline
+    sync: {
+      status: 'local', // 'local' | 'syncing' | 'synced' | 'offline'
+      lastError: null,
+    },
     expandedRoundId: null,
     finishDraft: null, // { dnfMap: { pid: bool }, note: '' }
     view: { x: 0, y: 0, scale: 0.35 },
@@ -340,6 +345,150 @@
     try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(state.leaderboard)); } catch {}
   }
 
+  /* ================= SUPABASE CLOUD SYNC ================= */
+
+  function getSupaCfg() {
+    const cfg = window.HEDE_SUPABASE;
+    if (!cfg || !cfg.url || !cfg.anonKey) return null;
+    const url = String(cfg.url).trim().replace(/\/+$/, '');
+    const anonKey = String(cfg.anonKey).trim();
+    if (!url || !anonKey) return null;
+    return { url, anonKey };
+  }
+
+  function supaHeaders(cfg, extra = {}) {
+    const headers = {
+      apikey: cfg.anonKey,
+      'Content-Type': 'application/json',
+      ...extra,
+    };
+    // Legacy JWT anon keys require Bearer; new sb_publishable_ keys work with apikey alone
+    if (cfg.anonKey.startsWith('eyJ')) {
+      headers.Authorization = `Bearer ${cfg.anonKey}`;
+    }
+    return headers;
+  }
+
+  function roundToSupaRow(r) {
+    const clean = { ...r };
+    delete clean.pendingSync;
+    return {
+      id: clean.id,
+      played_at: clean.date || new Date().toISOString(),
+      course_name: clean.courseName || 'Hede Disc Golf',
+      total_holes: Number(clean.totalHoles) || 7,
+      course_par: Number(clean.coursePar) || 27,
+      note: clean.note || '',
+      payload: clean,
+    };
+  }
+
+  async function pushRoundToCloud(roundRecord) {
+    const cfg = getSupaCfg();
+    if (!cfg) return false;
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/rounds`, {
+        method: 'POST',
+        headers: supaHeaders(cfg, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(roundToSupaRow(roundRecord)),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      delete roundRecord.pendingSync;
+      saveLeaderboard();
+      state.sync.status = 'synced';
+      state.sync.lastError = null;
+      return true;
+    } catch (e) {
+      roundRecord.pendingSync = true;
+      saveLeaderboard();
+      state.sync.status = 'offline';
+      state.sync.lastError = e.message;
+      return false;
+    }
+  }
+
+  async function deleteRoundFromCloud(roundId) {
+    const cfg = getSupaCfg();
+    if (!cfg) return false;
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/rounds?id=eq.${encodeURIComponent(roundId)}`, {
+        method: 'DELETE',
+        headers: supaHeaders(cfg, { Prefer: 'return=minimal' }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.deletedRoundIds = state.deletedRoundIds.filter((id) => id !== roundId);
+      return true;
+    } catch {
+      if (!state.deletedRoundIds.includes(roundId)) state.deletedRoundIds.push(roundId);
+      state.sync.status = 'offline';
+      return false;
+    }
+  }
+
+  async function syncLeaderboard(showFeedback = false) {
+    const cfg = getSupaCfg();
+    if (!cfg) {
+      state.sync.status = 'local';
+      if (state.tab === 'board') renderLeaderboard();
+      return;
+    }
+
+    state.sync.status = 'syncing';
+    if (state.tab === 'board') renderLeaderboard();
+
+    try {
+      // 1. Flush any queued offline deletes
+      for (const delId of state.deletedRoundIds.slice()) {
+        await deleteRoundFromCloud(delId);
+      }
+
+      // 2. Push any rounds saved while offline
+      const pending = state.leaderboard.filter((r) => r.pendingSync);
+      for (const r of pending) {
+        const ok = await pushRoundToCloud(r);
+        if (!ok) throw new Error('Could not push pending round');
+      }
+
+      // 3. Pull latest shared leaderboard from Supabase
+      const res = await fetch(`${cfg.url}/rest/v1/rounds?select=id,played_at,payload&order=played_at.desc&limit=200`, {
+        headers: supaHeaders(cfg),
+        cache: 'no-cache',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+
+      // Merge cloud rows + any local pending rounds cleanly by round ID
+      const byId = new Map();
+      (rows || []).forEach((row) => {
+        if (row && row.payload && row.payload.id) {
+          byId.set(row.payload.id, row.payload);
+        }
+      });
+      // Preserve any local-only rounds that haven't been pushed yet
+      state.leaderboard.forEach((localR) => {
+        if (localR && localR.id && !byId.has(localR.id)) {
+          byId.set(localR.id, localR);
+          // Push older local rounds created before cloud sync was turned on
+          pushRoundToCloud(localR);
+        }
+      });
+
+      state.leaderboard = Array.from(byId.values()).sort((a, b) =>
+        String(b.date || '').localeCompare(String(a.date || ''))
+      );
+      saveLeaderboard();
+      state.sync.status = 'synced';
+      state.sync.lastError = null;
+      if (state.tab === 'board') renderLeaderboard();
+      if (showFeedback) toast('Leaderboard synced!');
+    } catch (e) {
+      state.sync.status = 'offline';
+      state.sync.lastError = e.message;
+      if (state.tab === 'board') renderLeaderboard();
+      if (showFeedback) toast('Offline — using saved leaderboard');
+    }
+  }
+
   function loadStorage() {
     try {
       const u = localStorage.getItem(UNIT_KEY);
@@ -608,8 +757,17 @@
       players: savedPlayers,
     };
 
+    roundRecord.pendingSync = !!getSupaCfg();
     state.leaderboard.unshift(roundRecord);
     saveLeaderboard();
+
+    // Push immediately to Supabase in the background (auto-retries when back online if offline)
+    if (getSupaCfg()) {
+      pushRoundToCloud(roundRecord).then((ok) => {
+        if (state.tab === 'board') renderLeaderboard();
+        if (ok) toast('Round synced to shared leaderboard!');
+      });
+    }
 
     // Reset current active round scores while keeping player names ready for next round
     state.round.players.forEach((p) => {
@@ -802,6 +960,7 @@
     els.viewBoard.classList.toggle('hidden', tab !== 'board');
     if (tab === 'board') {
       renderLeaderboard();
+      syncLeaderboard(false);
     } else {
       requestAnimationFrame(() => frameHole(activeHole()));
     }
@@ -1022,8 +1181,27 @@
       </div>
     `;
 
+    const pendingCnt = state.leaderboard.filter((r) => r.pendingSync).length;
+    const hasCfg = !!getSupaCfg();
+    const syncDotCls = !hasCfg ? '' : state.sync.status === 'synced' ? 'synced' : state.sync.status === 'syncing' ? 'syncing' : 'offline';
+    const syncText = !hasCfg
+      ? 'Local leaderboard (add Supabase keys in js/supabase-config.js to sync)'
+      : state.sync.status === 'syncing'
+      ? 'Syncing shared leaderboard...'
+      : state.sync.status === 'synced'
+      ? 'Shared Leaderboard · Synced'
+      : `Offline${pendingCnt ? ` · ${pendingCnt} round${pendingCnt > 1 ? 's' : ''} queued` : ' · showing cached scores'}`;
+
+    const syncBarHtml = `
+      <div class="sync-bar">
+        <span class="sync-status"><span class="sync-dot ${syncDotCls}"></span><span>${syncText}</span></span>
+        ${hasCfg ? `<button id="btn-sync-now" class="btn-soft" style="padding:4px 10px;font-size:11.5px;">Sync</button>` : ''}
+      </div>
+    `;
+
     if (!rounds.length) {
       els.boardContent.innerHTML = `
+        ${syncBarHtml}
         ${statsHtml}
         <div class="empty-state" style="padding: 34px 20px;">
           <h3>No finished rounds yet</h3>
@@ -1103,6 +1281,7 @@
     };
 
     els.boardContent.innerHTML = `
+      ${syncBarHtml}
       ${statsHtml}
 
       <div class="board-section">
@@ -1597,6 +1776,7 @@
     // Leaderboard events
     els.boardContent.addEventListener('click', async (e) => {
       if (e.target.closest('#btn-board-back')) { setTab('play'); return; }
+      if (e.target.closest('#btn-sync-now')) { syncLeaderboard(true); return; }
       const tog = e.target.closest('[data-toggle-round]');
       if (tog) {
         const key = tog.dataset.toggleRound;
@@ -1618,11 +1798,17 @@
       }
       const delBtn = e.target.closest('[data-del-round]');
       if (delBtn) {
-        state.leaderboard = state.leaderboard.filter((x) => x.id !== delBtn.dataset.delRound);
+        const rid = delBtn.dataset.delRound;
+        state.leaderboard = state.leaderboard.filter((x) => x.id !== rid);
         saveLeaderboard();
         renderLeaderboard();
+        deleteRoundFromCloud(rid);
         toast('Removed round from leaderboard');
       }
+    });
+
+    window.addEventListener('online', () => {
+      if (getSupaCfg()) syncLeaderboard(false);
     });
 
     // Map HUD & Pointer events
@@ -1715,6 +1901,7 @@
     await loadCourse();
     renderAll();
     registerServiceWorker();
+    syncLeaderboard(false);
 
     requestAnimationFrame(() => frameHole(activeHole()));
   }

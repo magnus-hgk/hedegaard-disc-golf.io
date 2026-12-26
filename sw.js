@@ -1,9 +1,10 @@
 /* Offline-first Service Worker for Hede Disc Golf Play PWA */
-const CACHE_NAME = 'hede-dg-pwa-v3';
+const CACHE_NAME = 'hede-dg-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './js/supabase-config.js',
   './js/play.js',
   './manifest.json',
   './assets/course-map-drawn.jpg',
