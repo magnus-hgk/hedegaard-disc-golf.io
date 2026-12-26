@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hede Disc Golf</title>
+  <meta name="theme-color" content="#1e6b48" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hede DG" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Simple Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="none">
+            <path d="M6 8h16M8 8l1.6 8h8.8L20 8M14 8v15M9 16h10l-1 3.5H10L9 16zM10.5 23h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <input id="course-name" class="course-name" type="text" value="Hede Disc Golf" aria-label="Course Name" />
+      </div>
+
+      <div id="course-summary" class="course-summary">0 holes · Par 0 · 0 m</div>
+
+      <div class="topbar-actions">
+        <div class="mode-toggle" role="tablist" aria-label="App Mode">
+          <button id="btn-mode-edit" class="mode-tab active" role="tab" aria-selected="true">Edit</button>
+          <button id="btn-mode-play" class="mode-tab" role="tab" aria-selected="false">Play</button>
+        </div>
+        <button id="btn-unit" class="btn-soft" title="Switch meters / feet">m</button>
+        <button id="btn-share" class="btn-soft accent-soft" title="Copy or share course link with a friend">Share</button>
+        <button id="btn-save" class="btn-soft desktop-only" title="Download course file">Save</button>
+        <button id="btn-load" class="btn-soft desktop-only" title="Open saved course file">Load</button>
+        <button id="btn-install" class="btn-primary hidden" title="Install app to home screen">Install</button>
+        <input id="file-load" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <!-- Simple 2-Pane Workspace (Sidebar on Desktop, Bottom Panel on Phone) -->
+    <main class="workspace">
+      <!-- Single Clean Sidebar / Mobile Sheet -->
+      <aside class="sidebar">
+        <div class="holes-header">
+          <span class="section-title">Holes</span>
+          <div class="holes-header-right">
+            <label class="show-all-toggle" title="Show all holes on map at once">
+              <input id="chk-show-all" type="checkbox" checked />
+              <span>Show all</span>
+            </label>
+            <button id="btn-add-hole" class="btn-primary">+ Add Hole</button>
+          </div>
+        </div>
+
+        <div id="hole-pills" class="hole-pills"></div>
+
+        <div id="hole-editor" class="hole-editor"></div>
+      </aside>
+
+      <!-- Full-Bleed Drawn Map Stage -->
+      <section id="map-viewport" class="map-viewport" aria-label="Course Map">
+        <div id="map-stage" class="map-stage">
+          <img id="map-img" src="assets/course-map-drawn.jpg" alt="Drawn aerial map of the Hedehusvej property" draggable="false" />
+          <svg id="map-svg" class="map-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="pat-ob" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="16" height="16" fill="rgba(220, 38, 38, 0.22)" />
+                <line x1="0" y1="0" x2="0" y2="16" stroke="rgba(220, 38, 38, 0.65)" stroke-width="3.5" />
+              </pattern>
+              <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.38" />
+              </filter>
+            </defs>
+            <g id="layer-other-holes"></g>
+            <g id="layer-ob"></g>
+            <g id="layer-lines"></g>
+            <g id="layer-mandos"></g>
+            <g id="layer-dropzones"></g>
+            <g id="layer-markers"></g>
+            <g id="layer-handles"></g>
+            <g id="layer-draft"></g>
+            <g id="layer-gps"></g>
+          </svg>
+        </div>
+
+        <!-- Clean 7-Tool Floating Bar (Edit Mode) -->
+        <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing Tools">
+          <button class="tool active" data-tool="move" title="Pan map & drag items (V)">Move</button>
+          <span class="toolbar-sep"></span>
+          <button class="tool" data-tool="teepad" title="Click map to place Teepad (T)">Teepad</button>
+          <button class="tool" data-tool="basket" title="Click map to place Basket / Hole location (B)">Basket</button>
+          <button class="tool" data-tool="line" title="Click points to draw Intended Line (L)">Line</button>
+          <button class="tool" data-tool="mando" title="Click map to place Mandatory (M)">Mando</button>
+          <button class="tool" data-tool="ob" title="Click corners to draw OB Area (O)">OB Area</button>
+          <button class="tool" data-tool="dropzone" title="Click map to place Drop Zone (D)">Drop Zone</button>
+          <span class="toolbar-sep"></span>
+          <button id="btn-undo" class="tool undo-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+          <button id="btn-finish-draft" class="tool finish-btn hidden">Finish</button>
+          <button id="btn-cancel-draft" class="tool cancel-btn hidden">Cancel</button>
+        </div>
+
+        <!-- Live GPS Distance Badge (shown when GPS is active) -->
+        <div id="gps-pill" class="gps-pill hidden"></div>
+
+        <!-- Subtle Bottom Hint -->
+        <div id="map-hint" class="map-hint">Pick a tool above or click "+ Add Hole" to start drawing</div>
+
+        <!-- Minimal Scale Bar -->
+        <div class="scale-hud">
+          <div id="scale-label" class="scale-label">50 m</div>
+          <div id="scale-bar" class="scale-bar" style="width: 90px;"></div>
+        </div>
+
+        <!-- Minimal Zoom + GPS Buttons -->
+        <div class="zoom-hud">
+          <button id="btn-gps" class="zoom-btn gps-btn" title="Toggle live GPS position on course" aria-label="Live GPS">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+          </button>
+          <button id="btn-zoom-in" class="zoom-btn" title="Zoom in">+</button>
+          <button id="btn-zoom-out" class="zoom-btn" title="Zoom out">−</button>
+          <button id="btn-reset-view" class="zoom-btn" title="Fit map">⌂</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="js/app.js"></script>
+</body>
+</html>

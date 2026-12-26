@@ -1,0 +1,605 @@
+{
+  "name": "Hede Disc Golf",
+  "unit": "m",
+  "holes": [
+    {
+      "id": "hole-my36vpid-bcm2",
+      "number": 1,
+      "name": "Fiskekrogen",
+      "par": 3,
+      "difficulty": "medium",
+      "description": "",
+      "teepad": {
+        "x": 760,
+        "y": 567,
+        "angle": 10,
+        "customAngle": true
+      },
+      "lines": [
+        {
+          "id": "line-my36wkqn-5dh6",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 760,
+              "y": 567
+            },
+            {
+              "x": 942,
+              "y": 610
+            },
+            {
+              "x": 997,
+              "y": 699
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        },
+        {
+          "id": "line-my37bl00-u3pb",
+          "label": "Alt Line 1",
+          "points": [
+            {
+              "x": 760,
+              "y": 567
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [],
+      "obAreas": [],
+      "dropZones": [],
+      "basketId": "bsk-my37au91-2v3d"
+    },
+    {
+      "id": "hole-my37ck0t-m68l",
+      "number": 2,
+      "name": "Hole 2",
+      "par": 4,
+      "difficulty": "medium",
+      "description": "",
+      "teepad": {
+        "x": 1288,
+        "y": 1216,
+        "angle": -159,
+        "customAngle": true
+      },
+      "basketId": "bsk-my37au91-2v3d",
+      "lines": [
+        {
+          "id": "line-my37fhl5-su9a",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 1288,
+              "y": 1216
+            },
+            {
+              "x": 1120,
+              "y": 1194
+            },
+            {
+              "x": 998,
+              "y": 1051
+            },
+            {
+              "x": 1005,
+              "y": 956
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37dmoe-mjh4",
+          "x": 1195,
+          "y": 1130,
+          "direction": "right",
+          "restrictedAngle": -74,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [
+        {
+          "id": "ob-my37g49p-lcvj",
+          "label": "OB",
+          "points": [
+            {
+              "x": 753,
+              "y": 801
+            },
+            {
+              "x": 920,
+              "y": 868
+            },
+            {
+              "x": 861,
+              "y": 997
+            },
+            {
+              "x": 678,
+              "y": 895
+            }
+          ]
+        }
+      ],
+      "dropZones": [
+        {
+          "id": "dz-my37gssf-xlrh",
+          "x": 1112,
+          "y": 1084,
+          "label": "Drop Zone"
+        }
+      ]
+    },
+    {
+      "id": "hole-my37h5ua-u4z1",
+      "number": 3,
+      "name": "Hole 3",
+      "par": 3,
+      "difficulty": "hard",
+      "description": "",
+      "teepad": {
+        "x": 831,
+        "y": 1005,
+        "angle": -11,
+        "customAngle": true
+      },
+      "basketId": "bsk-my37au91-2v3d",
+      "lines": [
+        {
+          "id": "line-my37ijdy-3l02",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 831,
+              "y": 1005
+            },
+            {
+              "x": 907,
+              "y": 962
+            },
+            {
+              "x": 932,
+              "y": 885
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37hmkj-vus9",
+          "x": 849,
+          "y": 962,
+          "direction": "right",
+          "restrictedAngle": -133,
+          "label": "Mando"
+        },
+        {
+          "id": "mando-my37hpy3-0kqm",
+          "x": 881,
+          "y": 882,
+          "direction": "right",
+          "restrictedAngle": -176,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [],
+      "dropZones": []
+    },
+    {
+      "id": "hole-my37jlel-6u90",
+      "number": 4,
+      "name": "Hole 4",
+      "par": 4,
+      "difficulty": "medium",
+      "description": "",
+      "teepad": {
+        "x": 1317,
+        "y": 172,
+        "angle": 133,
+        "customAngle": true
+      },
+      "basketId": "bsk-my37au91-2v3d",
+      "lines": [
+        {
+          "id": "line-my37lxbn-o8u0",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 1317,
+              "y": 172
+            },
+            {
+              "x": 1154,
+              "y": 321
+            },
+            {
+              "x": 1070,
+              "y": 423
+            },
+            {
+              "x": 1029,
+              "y": 557
+            },
+            {
+              "x": 1044,
+              "y": 650
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37k381-wxie",
+          "x": 1272,
+          "y": 176,
+          "direction": "right",
+          "restrictedAngle": -107,
+          "label": "Mando"
+        },
+        {
+          "id": "mando-my37k3yi-wjha",
+          "x": 1299,
+          "y": 231,
+          "direction": "right",
+          "restrictedAngle": 72,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [
+        {
+          "id": "ob-my37n2u9-tnv1",
+          "label": "OB",
+          "points": [
+            {
+              "x": 729,
+              "y": 789
+            },
+            {
+              "x": 682,
+              "y": 899
+            },
+            {
+              "x": 872,
+              "y": 1007
+            },
+            {
+              "x": 936,
+              "y": 876
+            }
+          ]
+        }
+      ],
+      "dropZones": [
+        {
+          "id": "dz-my37kum4-aak1",
+          "x": 1261,
+          "y": 306,
+          "label": "Drop Zone"
+        }
+      ]
+    },
+    {
+      "id": "hole-my37malp-2c5s",
+      "number": 5,
+      "name": "Hole 5",
+      "par": 5,
+      "difficulty": "medium",
+      "description": "",
+      "teepad": {
+        "x": 212,
+        "y": 1261,
+        "angle": -31,
+        "customAngle": false
+      },
+      "basketId": "bsk-my37au91-2v3d",
+      "lines": [
+        {
+          "id": "line-my37p801-6i2z",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 212,
+              "y": 1261
+            },
+            {
+              "x": 486,
+              "y": 1140
+            },
+            {
+              "x": 584,
+              "y": 1028
+            },
+            {
+              "x": 584,
+              "y": 873
+            },
+            {
+              "x": 664,
+              "y": 928
+            },
+            {
+              "x": 875,
+              "y": 1037
+            },
+            {
+              "x": 942,
+              "y": 961
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        },
+        {
+          "id": "line-my37ptur-rlbp",
+          "label": "Alt Line 1",
+          "points": [
+            {
+              "x": 733,
+              "y": 971
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37nw4w-evb1",
+          "x": 661,
+          "y": 952,
+          "direction": "right",
+          "restrictedAngle": 92,
+          "label": "Mando"
+        },
+        {
+          "id": "mando-my37ny0w-qyxf",
+          "x": 682,
+          "y": 907,
+          "direction": "right",
+          "restrictedAngle": -66,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [],
+      "dropZones": [
+        {
+          "id": "dz-my37o4ij-wwah",
+          "x": 592,
+          "y": 880,
+          "label": "Drop Zone"
+        }
+      ]
+    },
+    {
+      "id": "hole-my37q3ks-ewgo",
+      "number": 6,
+      "name": "Hole 6",
+      "par": 3,
+      "difficulty": "pro",
+      "description": "",
+      "teepad": {
+        "x": 790,
+        "y": 427,
+        "angle": 115,
+        "customAngle": true
+      },
+      "basketId": "bsk-my37au91-2v3d",
+      "lines": [
+        {
+          "id": "line-my37u2ez-frc0",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 790,
+              "y": 427
+            },
+            {
+              "x": 736,
+              "y": 593
+            },
+            {
+              "x": 757,
+              "y": 693
+            },
+            {
+              "x": 841,
+              "y": 800
+            },
+            {
+              "x": 913,
+              "y": 833
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37qsf9-d0i0",
+          "x": 822,
+          "y": 634,
+          "direction": "right",
+          "restrictedAngle": 21,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [
+        {
+          "id": "ob-my37slsu-oc2w",
+          "label": "OB",
+          "points": [
+            {
+              "x": 996,
+              "y": 718
+            },
+            {
+              "x": 942,
+              "y": 794
+            },
+            {
+              "x": 898,
+              "y": 776
+            },
+            {
+              "x": 859,
+              "y": 831
+            },
+            {
+              "x": 711,
+              "y": 774
+            },
+            {
+              "x": 710,
+              "y": 664
+            },
+            {
+              "x": 684,
+              "y": 583
+            },
+            {
+              "x": 925,
+              "y": 675
+            }
+          ]
+        }
+      ],
+      "dropZones": [
+        {
+          "id": "dz-my37tp9n-ifmt",
+          "x": 954,
+          "y": 795,
+          "label": "Drop Zone"
+        }
+      ]
+    },
+    {
+      "id": "hole-my37ubqv-5pqj",
+      "number": 7,
+      "name": "Hole 7",
+      "par": 3,
+      "difficulty": "medium",
+      "description": "",
+      "teepad": {
+        "x": 1077,
+        "y": 1760,
+        "angle": -84,
+        "customAngle": false
+      },
+      "basketId": "bsk-my37y1nt-vrgw",
+      "lines": [
+        {
+          "id": "line-my37z93j-rftk",
+          "label": "Intended Line",
+          "points": [
+            {
+              "x": 1077,
+              "y": 1760
+            },
+            {
+              "x": 1038,
+              "y": 1457
+            },
+            {
+              "x": 1158,
+              "y": 1239
+            },
+            {
+              "x": 1321,
+              "y": 1079
+            },
+            {
+              "x": 1279,
+              "y": 768
+            },
+            {
+              "x": 1196,
+              "y": 610
+            },
+            {
+              "x": 1170,
+              "y": 471
+            },
+            {
+              "x": 1232,
+              "y": 342
+            }
+          ]
+        }
+      ],
+      "mandos": [
+        {
+          "id": "mando-my37x9gd-qt1t",
+          "x": 1188,
+          "y": 1137,
+          "direction": "right",
+          "restrictedAngle": -154,
+          "label": "Mando"
+        }
+      ],
+      "obAreas": [
+        {
+          "id": "ob-my37xqia-o8wp",
+          "label": "OB",
+          "points": [
+            {
+              "x": 1213,
+              "y": 1094
+            },
+            {
+              "x": 1279,
+              "y": 847
+            },
+            {
+              "x": 1127,
+              "y": 804
+            },
+            {
+              "x": 1058,
+              "y": 1038
+            }
+          ]
+        }
+      ],
+      "dropZones": []
+    }
+  ],
+  "baskets": [
+    {
+      "id": "bsk-my37au91-2v3d",
+      "label": "B1",
+      "x": 913,
+      "y": 833
+    },
+    {
+      "id": "bsk-my37y1nt-vrgw",
+      "label": "B2",
+      "x": 1232,
+      "y": 342
+    }
+  ],
+  "mapVersion": 2
+}
