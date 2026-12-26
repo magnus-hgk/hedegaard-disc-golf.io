@@ -1,10 +1,10 @@
-/* Offline-first Service Worker for Hede Disc Golf PWA */
-const CACHE_NAME = 'hede-dg-pwa-v1';
+/* Offline-first Service Worker for Hede Disc Golf Play PWA */
+const CACHE_NAME = 'hede-dg-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './js/app.js',
+  './js/play.js',
   './manifest.json',
   './assets/course-map-drawn.jpg',
   './assets/icon-192.png',
@@ -36,7 +36,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for large static images
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
+    );
+    return;
+  }
+
   if (url.pathname.includes('/assets/')) {
     event.respondWith(
       caches.match(event.request).then(
@@ -54,7 +68,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for HTML, CSS, JS, JSON
   event.respondWith(
     fetch(event.request)
       .then((res) => {
